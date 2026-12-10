@@ -5,7 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Pengujian Sistem Seminar Nasional</title>
+  <title>Scanner Seminar Nasional</title>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <style>
     * {
@@ -13,172 +15,483 @@
     }
 
     body {
-      font-family: Arial, sans-serif;
-      background: #f3f4f6;
       margin: 0;
-      padding: 30px 15px;
-      color: #1f2937;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    header {
+      background: #17365d;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    header h2 {
+      margin: 0 0 6px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 13px;
+      opacity: .85;
     }
 
     .container {
-      max-width: 500px;
-      margin: 40px auto;
+      max-width: 600px;
+      margin: 25px auto;
+      padding: 0 15px;
+    }
+
+    .card {
       background: white;
-      padding: 25px;
+      padding: 20px;
       border-radius: 12px;
-      box-shadow: 0 3px 15px rgba(0,0,0,.08);
+      margin-bottom: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.05);
     }
 
-    h2 {
-      text-align: center;
-      margin-top: 0;
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 14px;
     }
 
-    p {
-      text-align: center;
-      color: #6b7280;
+    select, input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 15px;
+      margin-bottom: 15px;
+      background: white;
     }
 
     button {
-      width: 100%;
-      padding: 13px;
+      padding: 12px;
       border: none;
       border-radius: 7px;
-      background: #2563eb;
-      color: white;
       font-size: 15px;
       cursor: pointer;
+      width: 100%;
+      margin-bottom: 10px;
+      color: white;
+      background: #2563eb;
+    }
+
+    button.secondary {
+      background: #475569;
     }
 
     button:disabled {
       opacity: .6;
-      cursor: wait;
+      cursor: not-allowed;
+    }
+
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 8px;
     }
 
     #hasil {
-      margin-top: 20px;
-      padding: 15px;
-      border-radius: 7px;
-      background: #f3f4f6;
+      display: none;
+      padding: 17px;
+      border-radius: 8px;
+      margin-top: 15px;
       line-height: 1.7;
       overflow-wrap: anywhere;
     }
 
-    .sukses {
-      color: #15803d;
+    .berhasil {
+      display: block !important;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
     }
 
     .gagal {
-      color: #dc2626;
+      display: block !important;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .info {
+      display: block !important;
+      background: #dbeafe;
+      border: 1px solid #93c5fd;
+      color: #1e40af;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 10px;
+    }
+
+    .link-sertifikat {
+      display: inline-block;
+      margin-top: 8px;
+      color: #1d4ed8;
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 12px;
+      color: #64748b;
     }
   </style>
 </head>
 
 <body>
 
-  <div class="container">
+<header>
+  <h2>SEMINAR NASIONAL</h2>
+  <p>Sistem Presensi dan Layanan Peserta</p>
+</header>
 
-    <h2>Pengujian Backend Seminar</h2>
+<div class="container">
 
-    <p>
-      Memeriksa komunikasi antara GitHub Pages
-      dan Google Apps Script.
-    </p>
+  <div class="card">
 
-    <button id="btnTes" onclick="tesKoneksi()">
-      Tes Koneksi Backend
+    <label>Jenis Layanan</label>
+
+    <select id="jenis">
+      <option value="PRESENSI">Presensi Kehadiran</option>
+      <option value="KONSUMSI">Pengambilan Konsumsi</option>
+      <option value="SERTIFIKAT">Verifikasi Sertifikat</option>
+    </select>
+
+    <label>Nama Petugas</label>
+
+    <input
+      type="text"
+      id="petugas"
+      placeholder="Masukkan nama petugas"
+    >
+
+  </div>
+
+  <div class="card">
+
+    <h3>Scanner QR Code</h3>
+
+    <div id="reader"></div>
+
+    <button id="btnMulai" onclick="mulaiScanner()">
+      Aktifkan Kamera
     </button>
 
+    <button
+      class="secondary"
+      onclick="hentikanScanner()"
+    >
+      Hentikan Kamera
+    </button>
+
+    <p class="status" id="statusKamera">
+      Kamera belum diaktifkan.
+    </p>
+
+  </div>
+
+  <div class="card">
+
+    <h3>Input Token Manual</h3>
+
+    <p style="font-size:13px;color:#64748b">
+      Gunakan untuk scanner QR USB/Bluetooth
+      atau memasukkan token secara manual.
+    </p>
+
+    <form onsubmit="prosesManual(event)">
+
+      <input
+        type="text"
+        id="tokenManual"
+        placeholder="Pindai atau masukkan token QR"
+        autocomplete="off"
+        required
+      >
+
+      <button type="submit">
+        Proses Token
+      </button>
+
+    </form>
+
+  </div>
+
+  <div class="card">
+
+    <h3>Hasil Pemindaian</h3>
+
     <div id="hasil">
-      Status: Belum diuji.
+      Belum ada pemindaian.
     </div>
 
   </div>
 
-  <script>
+</div>
 
-    // GANTI DENGAN URL WEB APP GAS MILIK ANDA
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbwIDVSI2dF7iVU5tKo2s4qAHurXeJOMBwJBVQXy1xoggCnmspMpdv3nCjaHWTxofAvvKA/exec";
+<footer>
+  Sistem Presensi Seminar Nasional
+</footer>
 
-    function tesKoneksi() {
+<script>
 
-      const tombol = document.getElementById("btnTes");
-      const hasil = document.getElementById("hasil");
+  // GANTI DENGAN URL WEB APP GAS ANDA
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbwIDVSI2dF7iVU5tKo2s4qAHurXeJOMBwJBVQXy1xoggCnmspMpdv3nCjaHWTxofAvvKA/exec";
 
-      tombol.disabled = true;
-      hasil.innerHTML = "Menghubungkan ke backend...";
+  let scanner = null;
+  let kameraAktif = false;
+  let sedangMemproses = false;
 
-      const callbackName = "handleGasResponse";
+  // Mengamankan teks sebelum ditampilkan ke HTML
+  function aman(teks) {
+    return String(teks ?? '').replace(/[&<>"']/g, function(c) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c];
+    });
+  }
 
-      let script;
-      let timeout;
+  // Memulai kamera
+  async function mulaiScanner() {
 
-      function bersihkan() {
-        if (script && script.parentNode) {
-          script.parentNode.removeChild(script);
-        }
+    if (kameraAktif) return;
 
-        clearTimeout(timeout);
-        tombol.disabled = false;
-      }
-
-      window[callbackName] = function(data) {
-
-        bersihkan();
-
-        if (data.success) {
-          hasil.innerHTML =
-            '<div class="sukses">' +
-            '<strong>KONEKSI BERHASIL</strong><br>' +
-            'Aplikasi: ' + data.app + '<br>' +
-            'Pesan: ' + data.message + '<br>' +
-            'Waktu: ' + data.timestamp +
-            '</div>';
-        } else {
-          hasil.innerHTML =
-            '<div class="gagal">' +
-            'Backend merespons, tetapi terjadi kesalahan: ' +
-            data.message +
-            '</div>';
-        }
-
-        delete window[callbackName];
-      };
-
-      script = document.createElement("script");
-
-      script.src =
-        GAS_URL +
-        "?action=health" +
-        "&callback=" + callbackName +
-        "&t=" + Date.now();
-
-      script.onerror = function() {
-        bersihkan();
-
-        hasil.innerHTML =
-          '<div class="gagal">' +
-          'Gagal mengakses backend. Periksa URL dan deployment GAS.' +
-          '</div>';
-
-        delete window[callbackName];
-      };
-
-      timeout = setTimeout(function() {
-        bersihkan();
-
-        hasil.innerHTML =
-          '<div class="gagal">' +
-          'Waktu koneksi habis. Silakan periksa deployment GAS.' +
-          '</div>';
-
-        delete window[callbackName];
-      }, 20000);
-
-      document.body.appendChild(script);
+    if (typeof Html5Qrcode === 'undefined') {
+      alert('Library scanner gagal dimuat. Periksa koneksi internet.');
+      return;
     }
 
-  </script>
+    try {
+
+      scanner = new Html5Qrcode("reader");
+
+      await scanner.start(
+        { facingMode: "environment" },
+        {
+          fps: 10,
+          qrbox: { width: 250, height: 250 }
+        },
+        function(decodedText) {
+
+          if (!sedangMemproses) {
+            prosesScan(decodedText, true);
+          }
+
+        },
+        function() {
+          // Tidak perlu menampilkan setiap frame yang belum terbaca
+        }
+      );
+
+      kameraAktif = true;
+
+      document.getElementById('statusKamera').textContent =
+        'Kamera aktif. Arahkan QR Code ke kamera.';
+
+    } catch (error) {
+
+      document.getElementById('statusKamera').textContent =
+        'Kamera gagal diaktifkan: ' + error;
+
+    }
+  }
+
+  // Menghentikan kamera
+  async function hentikanScanner() {
+
+    if (scanner && kameraAktif) {
+
+      try {
+        await scanner.stop();
+        await scanner.clear();
+      } catch (error) {
+        console.log(error);
+      }
+
+      kameraAktif = false;
+
+      document.getElementById('statusKamera').textContent =
+        'Kamera dihentikan.';
+    }
+  }
+
+  // Scan dari kamera
+  async function prosesScan(token, dariKamera) {
+
+    if (sedangMemproses) return;
+
+    token = String(token || '').trim();
+
+    if (!token) return;
+
+    sedangMemproses = true;
+
+    if (dariKamera) {
+      await hentikanScanner();
+    }
+
+    kirimKeBackend(token);
+  }
+
+  // Scan manual / USB
+  function prosesManual(event) {
+
+    event.preventDefault();
+
+    if (sedangMemproses) return;
+
+    const token = document.getElementById('tokenManual').value;
+
+    document.getElementById('tokenManual').value = '';
+
+    prosesScan(token, false);
+  }
+
+  // Mengirim token ke GAS menggunakan JSONP
+  function kirimKeBackend(token) {
+
+    const hasil = document.getElementById('hasil');
+
+    hasil.className = 'info';
+    hasil.innerHTML = 'Memproses pemindaian...';
+
+    const jenis = document.getElementById('jenis').value;
+
+    const petugas =
+      document.getElementById('petugas').value.trim() || 'Panitia';
+
+    const callbackName = 'handleScanResponse';
+
+    let script;
+    let timeout;
+    let selesai = false;
+
+    function bersihkan() {
+
+      if (selesai) return;
+
+      selesai = true;
+
+      if (script && script.parentNode) {
+        script.parentNode.removeChild(script);
+      }
+
+      clearTimeout(timeout);
+
+      delete window[callbackName];
+
+      sedangMemproses = false;
+
+      document.getElementById('tokenManual').focus();
+    }
+
+    window[callbackName] = function(data) {
+
+      bersihkan();
+
+      tampilkanHasil(data);
+    };
+
+    script = document.createElement('script');
+
+    const params = new URLSearchParams({
+      action: 'scan',
+      token: token,
+      jenis: jenis,
+      petugas: petugas,
+      callback: callbackName,
+      t: Date.now()
+    });
+
+    script.src = GAS_URL + '?' + params.toString();
+
+    script.onerror = function() {
+
+      bersihkan();
+
+      hasil.className = 'gagal';
+      hasil.textContent =
+        'Gagal menghubungi server. Periksa koneksi internet dan URL GAS.';
+    };
+
+    timeout = setTimeout(function() {
+
+      bersihkan();
+
+      hasil.className = 'gagal';
+      hasil.textContent =
+        'Waktu koneksi habis. Silakan coba kembali.';
+
+    }, 20000);
+
+    document.body.appendChild(script);
+  }
+
+  // Menampilkan hasil dari GAS
+  function tampilkanHasil(data) {
+
+    const hasil = document.getElementById('hasil');
+
+    hasil.className = data.success ? 'berhasil' : 'gagal';
+
+    let html = '';
+
+    html += '<strong>' + aman(data.message) + '</strong>';
+
+    if (data.peserta) {
+
+      html += '<hr>';
+
+      html += '<strong>Nama:</strong> ' +
+        aman(data.peserta.nama) + '<br>';
+
+      html += '<strong>ID Peserta:</strong> ' +
+        aman(data.peserta.id) + '<br>';
+
+      html += '<strong>Instansi:</strong> ' +
+        aman(data.peserta.instansi) + '<br>';
+
+      html += '<strong>Jenis layanan:</strong> ' +
+        aman(data.jenisScan) + '<br>';
+
+      html += '<strong>Status:</strong> ' +
+        aman(data.status);
+
+    }
+
+    if (data.linkSertifikat) {
+
+      const link = String(data.linkSertifikat);
+
+      if (/^https:\/\/drive\.google\.com\//i.test(link)) {
+
+        html += '<br><a class="link-sertifikat" href="' +
+          aman(link) +
+          '" target="_blank" rel="noopener noreferrer">' +
+          'Buka Sertifikat PDF</a>';
+
+      }
+    }
+
+    hasil.innerHTML = html;
+  }
+
+</script>
 
 </body>
 </html>
