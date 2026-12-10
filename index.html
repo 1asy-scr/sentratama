@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Pengujian Sistem Seminar Nasional</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 30px 15px;
+      color: #1f2937;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 40px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 3px 15px rgba(0,0,0,.08);
+    }
+
+    h2 {
+      text-align: center;
+      margin-top: 0;
+    }
+
+    p {
+      text-align: center;
+      color: #6b7280;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 7px;
+      background: #2563eb;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    #hasil {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 7px;
+      background: #f3f4f6;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .sukses {
+      color: #15803d;
+    }
+
+    .gagal {
+      color: #dc2626;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h2>Pengujian Backend Seminar</h2>
+
+    <p>
+      Memeriksa komunikasi antara GitHub Pages
+      dan Google Apps Script.
+    </p>
+
+    <button id="btnTes" onclick="tesKoneksi()">
+      Tes Koneksi Backend
+    </button>
+
+    <div id="hasil">
+      Status: Belum diuji.
+    </div>
+
+  </div>
+
+  <script>
+
+    // GANTI DENGAN URL WEB APP GAS MILIK ANDA
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwIDVSI2dF7iVU5tKo2s4qAHurXeJOMBwJBVQXy1xoggCnmspMpdv3nCjaHWTxofAvvKA/exec";
+
+    function tesKoneksi() {
+
+      const tombol = document.getElementById("btnTes");
+      const hasil = document.getElementById("hasil");
+
+      tombol.disabled = true;
+      hasil.innerHTML = "Menghubungkan ke backend...";
+
+      const callbackName = "handleGasResponse";
+
+      let script;
+      let timeout;
+
+      function bersihkan() {
+        if (script && script.parentNode) {
+          script.parentNode.removeChild(script);
+        }
+
+        clearTimeout(timeout);
+        tombol.disabled = false;
+      }
+
+      window[callbackName] = function(data) {
+
+        bersihkan();
+
+        if (data.success) {
+          hasil.innerHTML =
+            '<div class="sukses">' +
+            '<strong>KONEKSI BERHASIL</strong><br>' +
+            'Aplikasi: ' + data.app + '<br>' +
+            'Pesan: ' + data.message + '<br>' +
+            'Waktu: ' + data.timestamp +
+            '</div>';
+        } else {
+          hasil.innerHTML =
+            '<div class="gagal">' +
+            'Backend merespons, tetapi terjadi kesalahan: ' +
+            data.message +
+            '</div>';
+        }
+
+        delete window[callbackName];
+      };
+
+      script = document.createElement("script");
+
+      script.src =
+        GAS_URL +
+        "?action=health" +
+        "&callback=" + callbackName +
+        "&t=" + Date.now();
+
+      script.onerror = function() {
+        bersihkan();
+
+        hasil.innerHTML =
+          '<div class="gagal">' +
+          'Gagal mengakses backend. Periksa URL dan deployment GAS.' +
+          '</div>';
+
+        delete window[callbackName];
+      };
+
+      timeout = setTimeout(function() {
+        bersihkan();
+
+        hasil.innerHTML =
+          '<div class="gagal">' +
+          'Waktu koneksi habis. Silakan periksa deployment GAS.' +
+          '</div>';
+
+        delete window[callbackName];
+      }, 20000);
+
+      document.body.appendChild(script);
+    }
+
+  </script>
+
+</body>
+</html>
