@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -59,7 +58,7 @@
       font-size: 14px;
     }
 
-    select, input {
+    input[type="text"] {
       width: 100%;
       padding: 12px;
       border: 1px solid #cbd5e1;
@@ -79,6 +78,11 @@
       margin-bottom: 10px;
       color: white;
       background: #2563eb;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.99);
     }
 
     button.secondary {
@@ -90,54 +94,156 @@
       cursor: not-allowed;
     }
 
+    /* Styling Tombol Pilihan Layanan (3 Tombol) */
+    .btn-group-layanan {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .btn-layanan {
+      background: #f8fafc;
+      color: #334155;
+      border: 2px solid #cbd5e1;
+      padding: 12px 6px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 0;
+      line-height: 1.3;
+    }
+
+    .btn-layanan.active {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #2563eb;
+    }
+
+    /* Styling Tab Metode Scan */
+    .btn-group-metode {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 9px;
+    }
+
+    .btn-metode {
+      background: transparent;
+      color: #475569;
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 0;
+      padding: 10px;
+    }
+
+    .btn-metode.active {
+      background: white;
+      color: #17365d;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
     #reader {
       width: 100%;
       overflow: hidden;
       border-radius: 8px;
-    }
-
-    #hasil {
-      display: none;
-      padding: 17px;
-      border-radius: 8px;
-      margin-top: 15px;
-      line-height: 1.7;
-      overflow-wrap: anywhere;
-    }
-
-    .berhasil {
-      display: block !important;
-      background: #dcfce7;
-      border: 1px solid #86efac;
-      color: #166534;
-    }
-
-    .gagal {
-      display: block !important;
-      background: #fee2e2;
-      border: 1px solid #fca5a5;
-      color: #991b1b;
-    }
-
-    .info {
-      display: block !important;
-      background: #dbeafe;
-      border: 1px solid #93c5fd;
-      color: #1e40af;
+      margin-bottom: 12px;
     }
 
     .status {
       text-align: center;
       font-size: 13px;
       color: #64748b;
-      margin-top: 10px;
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+
+    /* Styling Pop-up (Modal Overlay) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-box {
+      background: white;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 14px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+      transform: translateY(15px);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-overlay.show .modal-box {
+      transform: translateY(0);
+    }
+
+    .modal-box.berhasil {
+      border-top: 8px solid #16a34a;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .modal-box.gagal {
+      border-top: 8px solid #dc2626;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .modal-box.info {
+      border-top: 8px solid #2563eb;
+      background: #eff6ff;
+      color: #1e40af;
+      text-align: center;
+    }
+
+    .modal-box hr {
+      border: 0;
+      border-top: 1px solid rgba(0,0,0,0.1);
+      margin: 12px 0;
     }
 
     .link-sertifikat {
-      display: inline-block;
-      margin-top: 8px;
-      color: #1d4ed8;
+      display: block;
+      text-align: center;
+      margin-top: 14px;
+      padding: 10px;
+      background: #1d4ed8;
+      color: white;
+      text-decoration: none;
+      border-radius: 7px;
       font-weight: bold;
+    }
+
+    .btn-tutup-modal {
+      margin-top: 14px;
+      margin-bottom: 0;
+      background: #334155;
+      font-size: 14px;
+      padding: 10px;
     }
 
     footer {
@@ -158,86 +264,83 @@
 
 <div class="container">
 
+  <!-- Pengaturan Layanan & Petugas -->
   <div class="card">
+    <label>Pilih Jenis Layanan</label>
+    <div class="btn-group-layanan">
+      <button type="button" class="btn-layanan active" onclick="pilihLayanan('PRESENSI', this)">
+        Presensi Kehadiran
+      </button>
+      <button type="button" class="btn-layanan" onclick="pilihLayanan('KONSUMSI', this)">
+        Pengambilan Konsumsi
+      </button>
+      <button type="button" class="btn-layanan" onclick="pilihLayanan('SERTIFIKAT', this)">
+        Verifikasi Sertifikat
+      </button>
+    </div>
+    <!-- Menyimpan nilai layanan aktif agar sistem backend tetap terbaca sama -->
+    <input type="hidden" id="jenis" value="PRESENSI">
 
-    <label>Jenis Layanan</label>
-
-    <select id="jenis">
-      <option value="PRESENSI">Presensi Kehadiran</option>
-      <option value="KONSUMSI">Pengambilan Konsumsi</option>
-      <option value="SERTIFIKAT">Verifikasi Sertifikat</option>
-    </select>
-
-    <label>Nama Petugas</label>
-
+    <label for="petugas">Nama Petugas</label>
     <input
       type="text"
       id="petugas"
       placeholder="Masukkan nama petugas"
     >
-
   </div>
 
+  <!-- Area Pemindaian -->
   <div class="card">
-
-    <h3>Scanner QR Code</h3>
-
-    <div id="reader"></div>
-
-    <button id="btnMulai" onclick="mulaiScanner()">
-      Aktifkan Kamera
-    </button>
-
-    <button
-      class="secondary"
-      onclick="hentikanScanner()"
-    >
-      Hentikan Kamera
-    </button>
-
-    <p class="status" id="statusKamera">
-      Kamera belum diaktifkan.
-    </p>
-
-  </div>
-
-  <div class="card">
-
-    <h3>Input Token Manual</h3>
-
-    <p style="font-size:13px;color:#64748b">
-      Gunakan untuk scanner QR USB/Bluetooth
-      atau memasukkan token secara manual.
-    </p>
-
-    <form onsubmit="prosesManual(event)">
-
-      <input
-        type="text"
-        id="tokenManual"
-        placeholder="Pindai atau masukkan token QR"
-        autocomplete="off"
-        required
-      >
-
-      <button type="submit">
-        Proses Token
+    <label>Metode Pemindaian</label>
+    <div class="btn-group-metode">
+      <button type="button" id="tabUsb" class="btn-metode active" onclick="pilihMetode('usb')">
+        Scanner USB / Manual
       </button>
-
-    </form>
-
-  </div>
-
-  <div class="card">
-
-    <h3>Hasil Pemindaian</h3>
-
-    <div id="hasil">
-      Belum ada pemindaian.
+      <button type="button" id="tabKamera" class="btn-metode" onclick="pilihMetode('kamera')">
+        Kamera Perangkat
+      </button>
     </div>
 
+    <!-- Panel Scanner USB -->
+    <div id="panelUsb">
+      <p style="font-size:13px; color:#64748b; margin-top:0;">
+        Arahkan scanner QR USB/Bluetooth atau ketik kode token secara manual.
+      </p>
+      <form onsubmit="prosesManual(event)">
+        <input
+          type="text"
+          id="tokenManual"
+          placeholder="Pindai atau masukkan token QR..."
+          autocomplete="off"
+          autofocus
+          required
+        >
+        <button type="submit" style="margin-bottom:0;">
+          Proses Token
+        </button>
+      </form>
+    </div>
+
+    <!-- Panel Kamera -->
+    <div id="panelKamera" class="hidden">
+      <div id="reader"></div>
+      <button id="btnMulai" onclick="mulaiScanner()">
+        Mulai Kamera
+      </button>
+      <button class="secondary" onclick="hentikanScanner()" style="margin-bottom:0;">
+        Hentikan Kamera
+      </button>
+      <p class="status" id="statusKamera">
+        Kamera belum diaktifkan.
+      </p>
+    </div>
   </div>
 
+</div>
+
+<!-- Pop-up Hasil Pemindaian -->
+<div id="modalOverlay" class="modal-overlay" onclick="tutupModal(event)">
+  <div id="hasil" class="modal-box"></div>
 </div>
 
 <footer>
@@ -245,13 +348,14 @@
 </footer>
 
 <script>
-
   // GANTI DENGAN URL WEB APP GAS ANDA
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwIDVSI2dF7iVU5tKo2s4qAHurXeJOMBwJBVQXy1xoggCnmspMpdv3nCjaHWTxofAvvKA/exec";
 
   let scanner = null;
   let kameraAktif = false;
   let sedangMemproses = false;
+  let timerPopup = null;
+  let metodeAktif = 'usb';
 
   // Mengamankan teks sebelum ditampilkan ke HTML
   function aman(teks) {
@@ -266,9 +370,77 @@
     });
   }
 
+  // 1. Fungsi mengganti jenis layanan via 3 tombol
+  function pilihLayanan(nilai, elemenTombol) {
+    document.getElementById('jenis').value = nilai;
+
+    const semuaTombol = document.querySelectorAll('.btn-layanan');
+    semuaTombol.forEach(btn => btn.classList.remove('active'));
+    elemenTombol.classList.add('active');
+
+    if (metodeAktif === 'usb') {
+      document.getElementById('tokenManual').focus();
+    }
+  }
+
+  // 2. Fungsi beralih antara Scanner USB dan Kamera
+  async function pilihMetode(metode) {
+    metodeAktif = metode;
+
+    const tabUsb = document.getElementById('tabUsb');
+    const tabKamera = document.getElementById('tabKamera');
+    const panelUsb = document.getElementById('panelUsb');
+    const panelKamera = document.getElementById('panelKamera');
+
+    if (metode === 'usb') {
+      tabUsb.classList.add('active');
+      tabKamera.classList.remove('active');
+      panelUsb.classList.remove('hidden');
+      panelKamera.classList.add('hidden');
+
+      // Hentikan kamera otomatis jika pindah ke mode USB
+      await hentikanScanner();
+      document.getElementById('tokenManual').focus();
+    } else {
+      tabKamera.classList.add('active');
+      tabUsb.classList.remove('active');
+      panelKamera.classList.remove('hidden');
+      panelUsb.classList.add('hidden');
+    }
+  }
+
+  // 3. Fungsi mengatur pop-up hasil
+  function bukaModal(tipeClass, isiHtml, autoCloseMs = 0) {
+    clearTimeout(timerPopup);
+
+    const overlay = document.getElementById('modalOverlay');
+    const box = document.getElementById('hasil');
+
+    box.className = 'modal-box ' + tipeClass;
+    box.innerHTML = isiHtml;
+    overlay.classList.add('show');
+
+    if (autoCloseMs > 0) {
+      timerPopup = setTimeout(() => {
+        tutupModal();
+      }, autoCloseMs);
+    }
+  }
+
+  function tutupModal(event) {
+    // Jika diklik di area luar kotak modal atau dipanggil langsung oleh timer/tombol
+    if (!event || event.target.id === 'modalOverlay' || event.target.classList.contains('btn-tutup-modal')) {
+      clearTimeout(timerPopup);
+      document.getElementById('modalOverlay').classList.remove('show');
+
+      if (metodeAktif === 'usb') {
+        document.getElementById('tokenManual').focus();
+      }
+    }
+  }
+
   // Memulai kamera
   async function mulaiScanner() {
-
     if (kameraAktif) return;
 
     if (typeof Html5Qrcode === 'undefined') {
@@ -277,7 +449,6 @@
     }
 
     try {
-
       scanner = new Html5Qrcode("reader");
 
       await scanner.start(
@@ -287,35 +458,25 @@
           qrbox: { width: 250, height: 250 }
         },
         function(decodedText) {
-
           if (!sedangMemproses) {
             prosesScan(decodedText, true);
           }
-
         },
-        function() {
-          // Tidak perlu menampilkan setiap frame yang belum terbaca
-        }
+        function() {}
       );
 
       kameraAktif = true;
-
       document.getElementById('statusKamera').textContent =
         'Kamera aktif. Arahkan QR Code ke kamera.';
-
     } catch (error) {
-
       document.getElementById('statusKamera').textContent =
         'Kamera gagal diaktifkan: ' + error;
-
     }
   }
 
   // Menghentikan kamera
   async function hentikanScanner() {
-
     if (scanner && kameraAktif) {
-
       try {
         await scanner.stop();
         await scanner.clear();
@@ -324,7 +485,6 @@
       }
 
       kameraAktif = false;
-
       document.getElementById('statusKamera').textContent =
         'Kamera dihentikan.';
     }
@@ -332,11 +492,9 @@
 
   // Scan dari kamera
   async function prosesScan(token, dariKamera) {
-
     if (sedangMemproses) return;
 
     token = String(token || '').trim();
-
     if (!token) return;
 
     sedangMemproses = true;
@@ -350,13 +508,11 @@
 
   // Scan manual / USB
   function prosesManual(event) {
-
     event.preventDefault();
 
     if (sedangMemproses) return;
 
     const token = document.getElementById('tokenManual').value;
-
     document.getElementById('tokenManual').value = '';
 
     prosesScan(token, false);
@@ -364,17 +520,10 @@
 
   // Mengirim token ke GAS menggunakan JSONP
   function kirimKeBackend(token) {
-
-    const hasil = document.getElementById('hasil');
-
-    hasil.className = 'info';
-    hasil.innerHTML = 'Memproses pemindaian...';
+    bukaModal('info', '<strong>Memproses pemindaian...</strong>', 0);
 
     const jenis = document.getElementById('jenis').value;
-
-    const petugas =
-      document.getElementById('petugas').value.trim() || 'Panitia';
-
+    const petugas = document.getElementById('petugas').value.trim() || 'Panitia';
     const callbackName = 'handleScanResponse';
 
     let script;
@@ -382,9 +531,7 @@
     let selesai = false;
 
     function bersihkan() {
-
       if (selesai) return;
-
       selesai = true;
 
       if (script && script.parentNode) {
@@ -392,18 +539,12 @@
       }
 
       clearTimeout(timeout);
-
       delete window[callbackName];
-
       sedangMemproses = false;
-
-      document.getElementById('tokenManual').focus();
     }
 
     window[callbackName] = function(data) {
-
       bersihkan();
-
       tampilkanHasil(data);
     };
 
@@ -421,76 +562,58 @@
     script.src = GAS_URL + '?' + params.toString();
 
     script.onerror = function() {
-
       bersihkan();
-
-      hasil.className = 'gagal';
-      hasil.textContent =
-        'Gagal menghubungi server. Periksa koneksi internet dan URL GAS.';
+      const errHtml = '<strong>Gagal menghubungi server.</strong><br>Periksa koneksi internet dan URL GAS.' +
+        '<button type="button" class="btn-tutup-modal" onclick="tutupModal(event)">Tutup</button>';
+      bukaModal('gagal', errHtml, 0);
     };
 
     timeout = setTimeout(function() {
-
       bersihkan();
-
-      hasil.className = 'gagal';
-      hasil.textContent =
-        'Waktu koneksi habis. Silakan coba kembali.';
-
+      const timeoutHtml = '<strong>Waktu koneksi habis.</strong><br>Silakan coba kembali.' +
+        '<button type="button" class="btn-tutup-modal" onclick="tutupModal(event)">Tutup</button>';
+      bukaModal('gagal', timeoutHtml, 0);
     }, 20000);
 
     document.body.appendChild(script);
   }
 
-  // Menampilkan hasil dari GAS
+  // Menampilkan hasil dari GAS dalam Pop-up
   function tampilkanHasil(data) {
-
-    const hasil = document.getElementById('hasil');
-
-    hasil.className = data.success ? 'berhasil' : 'gagal';
-
-    let html = '';
-
-    html += '<strong>' + aman(data.message) + '</strong>';
+    const tipeClass = data.success ? 'berhasil' : 'gagal';
+    let html = '<strong style="font-size:17px;">' + aman(data.message) + '</strong>';
 
     if (data.peserta) {
-
       html += '<hr>';
-
-      html += '<strong>Nama:</strong> ' +
-        aman(data.peserta.nama) + '<br>';
-
-      html += '<strong>ID Peserta:</strong> ' +
-        aman(data.peserta.id) + '<br>';
-
-      html += '<strong>Instansi:</strong> ' +
-        aman(data.peserta.instansi) + '<br>';
-
-      html += '<strong>Jenis layanan:</strong> ' +
-        aman(data.jenisScan) + '<br>';
-
-      html += '<strong>Status:</strong> ' +
-        aman(data.status);
-
+      html += '<strong>Nama:</strong> ' + aman(data.peserta.nama) + '<br>';
+      html += '<strong>ID Peserta:</strong> ' + aman(data.peserta.id) + '<br>';
+      html += '<strong>Instansi:</strong> ' + aman(data.peserta.instansi) + '<br>';
+      html += '<strong>Jenis layanan:</strong> ' + aman(data.jenisScan) + '<br>';
+      html += '<strong>Status:</strong> ' + aman(data.status);
     }
 
+    let adaLinkSertifikat = false;
+
     if (data.linkSertifikat) {
-
       const link = String(data.linkSertifikat);
-
       if (/^https:\/\/drive\.google\.com\//i.test(link)) {
-
-        html += '<br><a class="link-sertifikat" href="' +
+        adaLinkSertifikat = true;
+        html += '<a class="link-sertifikat" href="' +
           aman(link) +
           '" target="_blank" rel="noopener noreferrer">' +
           'Buka Sertifikat PDF</a>';
-
       }
     }
 
-    hasil.innerHTML = html;
+    // Jika berhasil dan tidak ada link sertifikat, tutup otomatis dalam 3 detik (3000 ms).
+    // Jika gagal atau ada tombol sertifikat, biarkan terbuka dengan tombol Tutup agar sempat dibaca/diklik.
+    if (data.success && !adaLinkSertifikat) {
+      bukaModal(tipeClass, html, 3000);
+    } else {
+      html += '<button type="button" class="btn-tutup-modal" onclick="tutupModal(event)">Tutup</button>';
+      bukaModal(tipeClass, html, 0);
+    }
   }
-
 </script>
 
 </body>
