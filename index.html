@@ -619,7 +619,7 @@
 </footer>
 
 <script>
-  // Toggle Tema Terang / Gelap
+// Toggle Tema Terang / Gelap
   document.getElementById('themeToggle').addEventListener('click', function () {
     var cur = document.documentElement.getAttribute('data-theme');
     var next = cur === 'dark' ? 'light' : 'dark';
@@ -632,6 +632,7 @@
 
   let scanner = null;
   let kameraAktif = false;
+  let kameraDijeda = false;
   let sedangMemproses = false;
   let timerPopup = null;
   let metodeAktif = 'usb';
@@ -677,7 +678,6 @@
       panelUsb.classList.remove('hidden');
       panelKamera.classList.add('hidden');
 
-      // Hentikan kamera otomatis jika pindah ke mode USB
       await hentikanScanner();
       document.getElementById('tokenManual').focus();
     } else {
@@ -707,13 +707,14 @@
   }
 
   function tutupModal(event) {
-    // Jika diklik di area luar kotak modal atau dipanggil langsung oleh timer/tombol
     if (!event || event.target.id === 'modalOverlay' || event.target.classList.contains('btn-tutup-modal')) {
       clearTimeout(timerPopup);
       document.getElementById('modalOverlay').classList.remove('show');
 
       if (metodeAktif === 'usb') {
         document.getElementById('tokenManual').focus();
+      } else if (metodeAktif === 'kamera' && kameraAktif && kameraDijeda) {
+        lanjutkanScanner();
       }
     }
   }
@@ -727,17 +728,23 @@
       return;
     }
 
+    const btnMulai = document.getElementById('btnMulai');
+    btnMulai.disabled = true;
+    document.getElementById('statusKamera').textContent = 'Mengaktifkan kamera...';
+
     try {
-      scanner = new Html5Qrcode("reader");
+      if (!scanner) {
+        scanner = new Html5Qrcode("reader");
+      }
 
       await scanner.start(
         { facingMode: "environment" },
         {
-          fps: 10,
+          fps: 15, // Dinaikkan dari 10 ke 15 agar deteksi QR lebih responsif
           qrbox: { width: 250, height: 250 }
         },
         function(decodedText) {
-          if (!sedangMemproses) {
+          if (!sedangMemproses && !kameraDijeda) {
             prosesScan(decodedText, true);
           }
         },
@@ -745,18 +752,51 @@
       );
 
       kameraAktif = true;
+      kameraDijeda = false;
       document.getElementById('statusKamera').textContent =
         'Kamera aktif. Arahkan QR Code ke kamera.';
     } catch (error) {
+      btnMulai.disabled = false;
       document.getElementById('statusKamera').textContent =
         'Kamera gagal diaktifkan: ' + error;
     }
   }
 
-  // Menghentikan kamera
+  // Menjeda kamera sementara saat hasil ditampilkan (tanpa mematikan hardware)
+  function jedaScanner() {
+    if (scanner && kameraAktif && !kameraDijeda) {
+      try {
+        scanner.pause(true); // true = membekukan frame terakhir di layar
+        kameraDijeda = true;
+        document.getElementById('statusKamera').textContent =
+          'Pemindaian dijeda sementara...';
+      } catch (e) {
+        console.log('Gagal menjeda:', e);
+      }
+    }
+  }
+
+  // Melanjutkan kamera otomatis setelah pop-up ditutup
+  function lanjutkanScanner() {
+    if (scanner && kameraAktif && kameraDijeda) {
+      try {
+        scanner.resume();
+        kameraDijeda = false;
+        document.getElementById('statusKamera').textContent =
+          'Kamera aktif. Silakan pindai peserta berikutnya.';
+      } catch (e) {
+        console.log('Gagal melanjutkan:', e);
+      }
+    }
+  }
+
+  // Menghentikan kamera sepenuhnya
   async function hentikanScanner() {
     if (scanner && kameraAktif) {
       try {
+        if (kameraDijeda) {
+          scanner.resume();
+        }
         await scanner.stop();
         await scanner.clear();
       } catch (error) {
@@ -764,12 +804,14 @@
       }
 
       kameraAktif = false;
+      kameraDijeda = false;
+      document.getElementById('btnMulai').disabled = false;
       document.getElementById('statusKamera').textContent =
         'Kamera dihentikan.';
     }
   }
 
-  // Scan dari kamera
+  // Scan dari kamera atau manual
   async function prosesScan(token, dariKamera) {
     if (sedangMemproses) return;
 
@@ -778,8 +820,9 @@
 
     sedangMemproses = true;
 
+    // Cukup dijeda sementara agar kamera tidak perlu restart dari nol
     if (dariKamera) {
-      await hentikanScanner();
+      jedaScanner();
     }
 
     kirimKeBackend(token);
@@ -803,7 +846,7 @@
 
     const jenis = document.getElementById('jenis').value;
     const petugas = document.getElementById('petugas').value.trim() || 'Panitia';
-    const callbackName = 'handleScanResponse';
+    const callbackName = 'handleScanResponse_' + Date.now();
 
     let script;
     let timeout;
@@ -884,10 +927,9 @@
       }
     }
 
-    // Jika berhasil dan tidak ada link sertifikat, tutup otomatis dalam 3 detik (3000 ms).
-    // Jika gagal atau ada tombol sertifikat, biarkan terbuka dengan tombol Tutup agar sempat dibaca/diklik.
+    // Jika berhasil, otomatis tutup setelah 1,5 detik (1500 ms) dan kamera otomatis aktif lagi
     if (data.success && !adaLinkSertifikat) {
-      bukaModal(tipeClass, html, 3000);
+      bukaModal(tipeClass, html, 1500);
     } else {
       html += '<button type="button" class="btn-tutup-modal" onclick="tutupModal(event)">Tutup</button>';
       bukaModal(tipeClass, html, 0);
