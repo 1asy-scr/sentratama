@@ -719,7 +719,7 @@
     }
   }
 
-  // Memulai kamera
+// Memulai kamera
   async function mulaiScanner() {
     if (kameraAktif) return;
 
@@ -740,8 +740,16 @@
       await scanner.start(
         { facingMode: "environment" },
         {
-          fps: 15, // Dinaikkan dari 10 ke 15 agar deteksi QR lebih responsif
-          qrbox: { width: 250, height: 250 }
+          fps: 15,
+          aspectRatio: 1.0,
+          qrbox: function(viewfinderWidth, viewfinderHeight) {
+            let minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+            let qrboxSize = Math.floor(minEdge * 0.82);
+            return {
+              width: qrboxSize,
+              height: qrboxSize
+            };
+          }
         },
         function(decodedText) {
           if (!sedangMemproses && !kameraDijeda) {
@@ -761,7 +769,6 @@
         'Kamera gagal diaktifkan: ' + error;
     }
   }
-
   // Menjeda kamera sementara saat hasil ditampilkan (tanpa mematikan hardware)
   function jedaScanner() {
     if (scanner && kameraAktif && !kameraDijeda) {
