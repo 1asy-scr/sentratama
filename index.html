@@ -892,22 +892,18 @@
 
     script.onerror = function() {
       bersihkan();
-      const errHtml = '<strong>Gagal menghubungi server.</strong><br>Periksa koneksi internet dan URL GAS.' +
-        '<button type="button" class="btn-tutup-modal" onclick="tutupModal(event)">Tutup</button>';
-      bukaModal('gagal', errHtml, 0);
+      bukaModal('gagal', '<strong>Gagal menghubungi server.</strong><br>Periksa koneksi internet.', 1000);
     };
 
     timeout = setTimeout(function() {
       bersihkan();
-      const timeoutHtml = '<strong>Waktu koneksi habis.</strong><br>Silakan coba kembali.' +
-        '<button type="button" class="btn-tutup-modal" onclick="tutupModal(event)">Tutup</button>';
-      bukaModal('gagal', timeoutHtml, 0);
-    }, 20000);
+      bukaModal('gagal', '<strong>Waktu koneksi habis.</strong><br>Silakan coba kembali.', 1000);
+    }, 8000);
 
     document.body.appendChild(script);
   }
 
-  // Menampilkan hasil dari GAS dalam Pop-up
+// Menampilkan hasil dari GAS dalam Pop-up (otomatis tutup dalam 1 detik tanpa tombol)
   function tampilkanHasil(data) {
     const tipeClass = data.success ? 'berhasil' : 'gagal';
     let html = '<strong style="font-size:17px;">' + aman(data.message) + '</strong>';
@@ -921,26 +917,8 @@
       html += '<strong>Status:</strong> ' + aman(data.status);
     }
 
-    let adaLinkSertifikat = false;
-
-    if (data.linkSertifikat) {
-      const link = String(data.linkSertifikat);
-      if (/^https:\/\/drive\.google\.com\//i.test(link)) {
-        adaLinkSertifikat = true;
-        html += '<a class="link-sertifikat" href="' +
-          aman(link) +
-          '" target="_blank" rel="noopener noreferrer">' +
-          'Buka Sertifikat PDF</a>';
-      }
-    }
-
-    // Jika berhasil, otomatis tutup setelah 1,5 detik (1500 ms) dan kamera otomatis aktif lagi
-    if (data.success && !adaLinkSertifikat) {
-      bukaModal(tipeClass, html, 1500);
-    } else {
-      html += '<button type="button" class="btn-tutup-modal" onclick="tutupModal(event)">Tutup</button>';
-      bukaModal(tipeClass, html, 0);
-    }
+    // Otomatis tutup setelah 1000 ms (1 detik) untuk semua hasil (berhasil maupun gagal)
+    bukaModal(tipeClass, html, 1000);
   }
 </script>
 
